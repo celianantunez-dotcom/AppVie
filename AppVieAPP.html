@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppVie - Hemato 2026</title>
+    <style>
+        :root {
+            --bg-white: #FFFFFF;
+            --brand-dark: #051D49;
+            --brand-secondary: #7C89BE;
+            --accent-purple: #7B67F0;
+            --text-dark: #051D49;
+            --text-muted: #7C89BE;
+            --bg-light: #F4F6F9;
+            --card-shadow: 0 8px 20px rgba(5, 29, 73, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Avenir Next Arabic', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #7C89BE;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Contenedor Mockup Smartphone Premium */
+        .phone-container {
+            width: 380px;
+            height: 760px;
+            background-color: var(--bg-white);
+            border: 12px solid #051D49;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(5, 29, 73, 0.4);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Notch superior */
+        .phone-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background-color: #051D49;
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            z-index: 1000;
+        }
+
+        /* Pantalla de Registro / Captación de Datos */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(160deg, var(--brand-dark) 0%, #020C20 100%);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 35px 28px;
+            color: var(--bg-white);
+        }
+
+        .modal-overlay .brand-logo {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 25px;
+            color: var(--bg-white);
+        }
+
+        .modal-overlay h2 { 
+            font-size: 24px; 
+            font-weight: 700; 
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .modal-overlay p { 
+            font-size: 13px; 
+            color: var(--brand-secondary); 
+            margin-bottom: 30px; 
+            line-height: 1.5;
+        }
+        
+        .form-group {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .form-group label { 
+            display: block; 
+            font-size: 11px; 
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px; 
+            color: var(--brand-secondary); 
+        }
+        
+        .form-group input {
+            width: 100%; 
+            padding: 14px 16px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(124, 137, 190, 0.3); 
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--bg-white);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: var(--brand-secondary);
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--brand-secondary);
+            line-height: 1.4;
+        }
+        
+        .checkbox-group input { 
+            margin-top: 2px; 
+            accent-color: var(--accent-purple);
+            cursor: pointer; 
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-submit {
+            width: 100%; 
+            padding: 15px; 
+            background-color: var(--brand-secondary);
+            border: none;
+            color: var(--brand-dark); 
+            font-weight: 700; 
+            font-size: 15px;
+            border-radius: 12px; 
+            margin-top: 30px; 
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-submit:hover { 
+            background-color: var(--bg-white);
+        }
+
+        /* Cabecera de la App */
+        .app-header {
+            background-color: var(--bg-white);
+            padding: 35px 20px 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(5, 29, 73, 0.08);
+        }
+        
+        .app-header .logo { 
+            font-weight: 800; 
+            font-size: 22px; 
+            color: var(--brand-dark);
+            letter-spacing: -0.5px;
+        }
+        
+        .app-header .mode-badge {
+            background-color: var(--brand-dark);
+            color: var(--bg-white);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Contenido Dinámico */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 90px;
+            background-color: var(--bg-white);
+        }
+
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.3s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Tarjeta de Bienvenida */
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(5, 29, 73, 0.85) 0%, rgba(5, 29, 73, 0.95) 100%), url('image_2.png'), linear-gradient(135deg, #051D49 0%, #7C89BE 100%);
+            background-size: cover;
+            background-position: center;
+            color: var(--bg-white); 
+            padding: 22px; 
+            border-radius: 20px; 
+            margin-bottom: 24px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .welcome-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; }
+        .welcome-card p { font-size: 12px; color: var(--brand-secondary); line-height: 1.4; }
+
+        /* Cuadrícula de Módulos */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .mod-btn {
+            background-color: var(--brand-dark); 
+            border: 1px solid rgba(5, 29, 73, 0.1); 
+            border-radius: 18px; 
+            height: 130px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer; 
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease;
+        }
+        
+        .mod-btn:hover { 
+            transform: translateY(-2px);
+        }
+
+        .mod-btn .widget-image {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.35;
+            transition: opacity 0.2s;
+        }
+
+        .widget-1 { background-image: url('image_2.png'), linear-gradient(to bottom, #7C89BE, #051D49); }
+        .widget-2 { background-image: url('image.png'), linear-gradient(to bottom, #7B67F0, #051D49); }
+        .widget-3 { background-image: url('image_2.png'), linear-gradient(to bottom, #051D49, #7C89BE); }
+        .widget-4 { background-image: url('image_2.png'), linear-gradient(to bottom, #102A5A, #7B67F0); }
+
+        .mod-btn:hover .widget-image { opacity: 0.5; }
+
+        .mod-btn .widget-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(5, 29, 73, 0.95) 40%, rgba(5, 29, 73, 0.4) 100%);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            z-index: 2;
+        }
+        
+        .mod-btn .icon-badge { 
+            font-size: 20px; 
+            margin-bottom: auto;
+            align-self: flex-start;
+            background: rgba(255,255,255,0.1);
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .mod-btn .title { font-size: 14px; font-weight: 700; color: var(--bg-white); }
+
+        /* Módulo: Agenda */
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--brand-dark);
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        .agenda-tabs {
+            display: flex;
+            background-color: rgba(5, 29, 73, 0.05);
+            padding: 4px; border-radius: 10px; margin-bottom: 15px;
+        }
+        .agenda-tab {
+            flex: 1; padding: 8px; border: none; background: transparent;
+            font-size: 12px; font-weight: 700; color: var(--brand-secondary); cursor: pointer; border-radius: 6px;
+        }
+        .agenda-tab.active { background: var(--brand-dark); color: white; }
+
+        .agenda-item {
+            background: var(--bg-white); 
+            padding: 16px; 
+            border-radius: 16px; 
+            margin-bottom: 12px;
+            border: 1px solid rgba(5, 29, 73, 0.08);
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .agenda-info h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--brand-dark); line-height: 1.3; }
+        .agenda-info p { font-size: 11px; color: var(--text-muted); }
+        
+        .agenda-info .tag {
+            display: inline-block; 
+            padding: 3px 8px; 
+            border-radius: 6px;
+            font-size: 10px; 
+            font-weight: 700;
+            margin-top: 8px;
+            background-color: rgba(124, 137, 190, 0.15); 
+            color: var(--brand-dark);
+        }
+
+        .btn-add-agenda {
+            background-color: rgba(5, 29, 73, 0.05); 
+            border: none; 
+            width: 34px; height: 34px;
+            border-radius: 50%; 
+            cursor: pointer; 
+            font-size: 16px;
+            color: var(--brand-dark);
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-add-agenda.added { background-color: #00A896; color: white; }
+
+        /* Módulo: Mapa Plano Real */
+        .map-card {
+            background-color: var(--bg-white); 
+            border-radius: 18px; 
+            padding: 10px; 
+            border: 1px solid rgba(5, 29, 73, 0.08);
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+        
+        .map-wrapper {
+            width: 100%;
+            height: 280px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            background-color: #e4edf5;
+            user-select: none;
+        }
+
+        .map-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        /* LOCALIZACIÓN FIJA REQUERIDA SOBRE EL PLANO ABBVIE */
+        .map-pointer {
+            position: absolute;
+            top: 54%; 
+            left: 49%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .pointer-pulse {
+            width: 26px; height: 26px;
+            background-color: var(--accent-purple);
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(123, 103, 240, 0.8);
+            animation: beacon 1.8s infinite ease-in-out;
+            cursor: pointer;
+        }
+
+        @keyframes beacon {
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(123, 103, 240, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 12px rgba(123, 103, 240, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(123, 103, 240, 0); }
+        }
+
+        /* Módulo: Comunidad y subapartado de lista MSL */
+        .tabs { 
+            display: flex; 
+            background-color: rgba(5, 29, 73, 0.05);
+            padding: 4px;
+            border-radius: 12px; 
+            margin-bottom: 16px; 
+        }
+        
+        .tab-btn {
+            flex: 1; padding: 10px; border: none; background: transparent;
+            border-radius: 8px; font-size: 13px; font-weight: 600; 
+            color: var(--text-muted); cursor: pointer;
+        }
+        
+        .tab-btn.active { 
+            background-color: var(--brand-dark); 
+            color: var(--bg-white); 
+        }
+
+        .community-container { display: flex; flex-direction: column; height: 380px; }
+        .feed-scroll { flex: 1; overflow-y: auto; padding-right: 2px; }
+        
+        .post { 
+            background: var(--bg-white); 
+            padding: 14px; 
+            border-radius: 16px; 
+            margin-bottom: 12px; 
+            border: 1px solid rgba(5, 29, 73, 0.08);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .post-header { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+        .post-avatar { width: 34px; height: 34px; background-color: var(--brand-secondary); border-radius: 50%; font-weight: bold; display: flex; align-items: center; justify-content: center; color: var(--brand-dark); font-size: 11px;}
+        .post-body { font-size: 12px; color: var(--brand-dark); line-height: 1.4; }
+
+        .msl-list-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 5px;
+        }
+
+        .msl-clickable-card {
+            background-color: var(--bg-light);
+            border: 1px solid rgba(5, 29, 73, 0.06);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brand-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .msl-clickable-card:hover {
+            background-color: var(--brand-dark);
+            color: white;
+        }
+
+        /* Estilo para botón específico de conectar con MSL */
+        .btn-connect-msl {
+            background-color: var(--accent-purple);
+            color: white !important;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(123, 103, 240, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-connect-msl:hover {
+            background-color: var(--brand-dark);
+            transform: translateY(-1px);
+        }
+
+        .community-input-area {
+            display: flex; gap: 8px; border-top: 1px solid rgba(5, 29, 73, 0.08); padding-top: 10px; background: white;
+        }
+        .community-input-area input {
+            flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(5, 29, 73, 0.1); font-size: 12px; outline: none;
+        }
+        .community-input-area button {
+            background: var(--brand-dark); color: white; border: none; padding: 0 16px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;
+        }
+
+        /* Módulo: Maletín */
+        .doc-item {
+            background: var(--bg-white); 
+            padding: 16px; 
+            border-radius: 16px; 
+            margin-bottom: 12px;
+            border: 1px solid rgba(5, 29, 73, 0.08);
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .doc-name { font-size: 12px; font-weight: 600; color: var(--brand-dark); padding-right: 8px; line-height: 1.3; }
+        
+        .btn-download {
+            background-color: var(--brand-dark); 
+            color: var(--bg-white); 
+            border: none; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 600;
+            cursor: pointer; white-space: nowrap; transition: all 0.2s;
+        }
+        .btn-download:hover { background-color: var(--accent-purple); }
+
+        /* Asistente Inteligente Flotante */
+        .ai-floating-btn {
+            position: absolute; 
+            bottom: 85px; 
+            right: 20px;
+            width: 52px; height: 52px; 
+            background-color: var(--accent-purple);
+            border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center;
+            color: var(--bg-white); font-size: 22px; cursor: pointer; 
+            box-shadow: 0 4px 16px rgba(123, 103, 240, 0.4);
+            z-index: 99; 
+        }
+        
+        .ai-chat-container {
+            position: absolute; 
+            bottom: 80px; right: 16px; left: 16px;
+            background: var(--bg-white); border-radius: 20px; 
+            box-shadow: 0 20px 25px -5px rgba(5, 29, 73, 0.15);
+            display: none; flex-direction: column; max-height: 320px; 
+            border: 1px solid rgba(5, 29, 73, 0.1); z-index: 100; overflow: hidden;
+        }
+        
+        .ai-chat-header {
+            background-color: var(--brand-dark); 
+            color: var(--bg-white); 
+            padding: 14px 16px; font-size: 13px; font-weight: 700; 
+            display: flex; justify-content: space-between;
+        }
+        
+        .ai-chat-messages { padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; background-color: rgba(5, 29, 73, 0.02); }
+        .msg { padding: 10px 14px; border-radius: 14px; max-width: 85%; font-size: 12px; line-height: 1.4; }
+        .msg.bot { background-color: var(--bg-white); border: 1px solid rgba(5, 29, 73, 0.08); color: var(--brand-dark); }
+        .msg.user { background-color: var(--brand-secondary); color: var(--brand-dark); align-self: flex-end; font-weight: 600; }
+        
+        .ai-chat-input-area { display: flex; border-top: 1px solid rgba(5, 29, 73, 0.08); background: var(--bg-white); }
+        .ai-chat-input-area input { flex: 1; border: none; padding: 14px; outline: none; font-size: 12px; color: var(--brand-dark); }
+        .ai-chat-input-area button { background: transparent; color: var(--accent-purple); font-weight: 700; border: none; padding: 0 16px; font-size: 12px; cursor: pointer; }
+
+        /* Barra de Navegación Inferior */
+        .bottom-nav {
+            position: absolute; 
+            bottom: 0; left: 0; right: 0; 
+            height: 70px;
+            background-color: rgba(255, 255, 255, 0.96); 
+            border-top: 1px solid rgba(5, 29, 73, 0.08);
+            display: flex; justify-content: space-around; align-items: center;
+            padding-bottom: 12px;
+        }
+        
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: var(--brand-secondary); font-size: 10px; font-weight: 700;
+            cursor: pointer; text-decoration: none;
+        }
+        
+        .nav-item.active { color: var(--brand-dark); }
+        .nav-item .icon { font-size: 20px; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+
+    <div class="modal-overlay" id="registerModal">
+        <div class="brand-logo">AppVie</div>
+        <h2>Bienvenido a Hemato 2026</h2>
+        <p>Valide su número de colegiado para acceder en exclusiva a los contenidos y simposios de Bilbao.</p>
+        
+        <div class="form-group">
+            <label>Nombre Completo</label>
+            <input type="text" id="regName" placeholder="Ej: Dra. Elena Amutio" value="">
+        </div>
+        <div class="form-group">
+            <label>Nº de Colegiado</label>
+            <input type="text" id="regId" placeholder="Ej: 484812345" value="">
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="optIn" checked>
+            <label for="optIn">Autorizo a AbbVie a tratar mis datos con fines científicos y de seguimiento comercial/post-evento vinculados a mi especialidad médica.</label>
+        </div>
+
+        <button class="btn-submit" onclick="handleRegister()">Validar y Entrar</button>
+    </div>
+
+    <header class="app-header">
+        <div class="logo">AppVie</div>
+        <div class="mode-badge" id="appModeBadge">Modo Congreso</div>
+    </header>
+
+    <main class="app-content">
+
+        <div class="view active" id="view-home">
+            <div class="welcome-card" style="background: linear-gradient(135deg, rgba(5, 29, 73, 0.85) 0%, rgba(5, 29, 73, 0.95) 100%), url('image_2.png'), linear-gradient(135deg, #051D49 0%, #7C89BE 100%); background-size: cover; background-position: center;">
+                <h3>LXVIII Congreso Nacional SEHH-SETH</h3>
+                <h2 id="welcomeUser">¡Hola!</h2>
+                <p>Bilbao Exhibition Centre (BEC)<br>22 al 24 de Octubre de 2026</p>
+            </div>
+            <div class="modules-grid">
+                <div class="mod-btn" onclick="navigateTo('agenda')">
+                    <div class="widget-image widget-1"></div>
+                    <div class="widget-overlay">
+                        <div class="icon-badge">📅</div>
+                        <div class="title">Mi Agenda</div>
+                    </div>
+                </div>
+                <div class="mod-btn" onclick="navigateTo('mapa')">
+                    <div class="widget-image widget-2"></div>
+                    <div class="widget-overlay">
+                        <div class="icon-badge">📍</div>
+                        <div class="title">Mapa BEC</div>
+                    </div>
+                </div>
+                <div class="mod-btn" onclick="navigateTo('comunidad')">
+                    <div class="widget-image widget-3"></div>
+                    <div class="widget-overlay">
+                        <div class="icon-badge">💬</div>
+                        <div class="title">Comunidad</div>
+                    </div>
+                </div>
+                <div class="mod-btn" onclick="navigateTo('maletin')">
+                    <div class="widget-image widget-4"></div>
+                    <div class="widget-overlay">
+                        <div class="icon-badge">💼</div>
+                        <div class="title">Maletín</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="togglePostEventMode()" style="width:100%; margin-top:35px; padding:12px; background:var(--brand-dark); border:1px solid var(--brand-secondary); border-radius:12px; font-size:11px; font-weight:700; color:var(--bg-white); cursor:pointer;">
+                🔄 Simular Estado Post-Congreso (Modo Consulta)
+            </button>
+        </div>
+
+        <div class="view" id="view-agenda">
+            <h3 class="section-title">Programa Científico</h3>
+            <div class="agenda-tabs">
+                <button class="agenda-tab active" id="btn-prog-oficial" onclick="toggleAgendaTab('oficial')">Programa Oficial</button>
+                <button class="agenda-tab" id="btn-prog-personal" onclick="toggleAgendaTab('personal')">Mi Agenda (<span id="agenda-count">0</span>)</button>
+            </div>
+            <div id="agenda-list-container"></div>
+        </div>
+
+        <div class="view" id="view-mapa">
+            <h3 class="section-title">Plano de Exposición Comercial</h3>
+            <div class="map-card">
+                <div class="map-wrapper" id="mapWrapper">
+                    <img src="image.png" class="map-img" alt="Plano BEC Comercial" onerror="this.style.display='none';">
+                    <div class="map-pointer">
+                        <div class="pointer-pulse" onclick="alert('Stand de AbbVie: Ubicado en la zona comercial central del BEC.')"></div>
+                    </div>
+                </div>
+                <p style="font-size:11px; color:var(--brand-dark); font-weight:700; margin-top:10px; text-align:center;">
+                    📍 El stand de AbbVie se encuentra destacado con el marcador pulsante.
+                </p>
+            </div>
+        </div>
+
+        <div class="view" id="view-comunidad">
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-publico" onclick="switchComunidadTab('publico')">Foro de Debate</button>
+                <button class="tab-btn" id="tab-privado" onclick="switchComunidadTab('privado')">Chats</button>
+            </div>
+            <div class="community-container">
+                <div class="feed-scroll" id="comunidad-feed"></div>
+                <div class="community-input-area" id="community-form">
+                    <input type="text" id="customPostText" placeholder="Comparta su opinión con el foro...">
+                    <button onclick="addNewPost()">Publicar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="view" id="view-maletin">
+            <h3 class="section-title">Documentación Científica</h3>
+            <div class="doc-item">
+                <div class="doc-name">📄 Guía de Manejo Clínico Optimizado en LLC - Simposio Venclyxto</div>
+                <button class="btn-download" onclick="sendDocumentEmail('Guía de Manejo Clínico en LLC')">Enviar por Email</button>
+            </div>
+            <div class="doc-item">
+                <div class="doc-name">📊 Ponencia Completa: Medicina de Precisión e IA en Síndromes Mielodisplásicos</div>
+                <button class="btn-download" onclick="sendDocumentEmail('Ponencia de Medicina de Precisión e IA')">Enviar por Email</button>
+            </div>
+            <div class="doc-item">
+                <div class="doc-name">📈 Abstract: Resultados de Anticuerpos Biespecíficos en Linfomas Agresivos (Tepkinly)</div>
+                <button class="btn-download" onclick="sendDocumentEmail('Abstract de Anticuerpos Biespecíficos')">Enviar por Email</button>
+            </div>
+            <div class="doc-item" id="resumenExclusivo" style="display:none; border: 2px solid var(--accent-purple); background-color: rgba(123, 103, 240, 0.05);">
+                <div class="doc-name" style="color:var(--brand-dark)">⭐ LO MEJOR DE HEMATO 2026: Compendio Post-Congreso de Conclusiones</div>
+                <button class="btn-download" style="background-color: var(--accent-purple);" onclick="alert('Abriendo documento de conclusiones exclusivas...')">Descargar</button>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="ai-floating-btn" id="aiBtn" onclick="toggleAIChat()">✨</div>
+    
+    <div class="ai-chat-container" id="aiChat">
+        <div class="ai-chat-header">
+            <span>Asistente Inteligente AppVie</span>
+            <span style="cursor:pointer;" onclick="toggleAIChat()">✖</span>
+        </div>
+        <div class="ai-chat-messages" id="aiMessages">
+            <div class="msg bot">¡Hola! Soy tu asistente de la app AppVie. ¿Deseas consultar los horarios del Simposio o la ubicación exacta del stand?</div>
+        </div>
+        <div class="ai-chat-input-area">
+            <input type="text" id="aiInput" placeholder="Escriba su consulta médica o de agenda...">
+            <button onclick="sendAiMessage()">Enviar</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="navigateTo('home')">
+            <span class="icon">🏠</span><span>Inicio</span>
+        </div>
+        <div class="nav-item" id="nav-agenda" onclick="navigateTo('agenda')">
+            <span class="icon">📅</span><span>Programa</span>
+        </div>
+        <div class="nav-item" id="nav-comunidad" onclick="navigateTo('comunidad')">
+            <span class="icon">💬</span><span>Comunidad</span>
+        </div>
+        <div class="nav-item" id="nav-maletin" onclick="navigateTo('maletin')">
+            <span class="icon">💼</span><span>Maletín</span>
+        </div>
+    </nav>
+
+</div>
+
+<script>
+    let registradoUsuario = "";
+    let isPostEvent = false;
+    let currentAgendaView = 'oficial';
+    
+    const programaOficial = [
+        { id: 1, titulo: "Anemias hemolíticas autoinmunes", horario: "Jueves 22 Oct | 08:20h - 08:40h", sala: "Auditorio Pabellón", ponente: "Dra. Montserrat López Rubio (H. Príncipe de Asturias)", tag: "Educacional", added: false },
+        { id: 2, titulo: "Novedades de la terapia CAR-T", horario: "Jueves 22 Oct | 08:40h - 09:00h", sala: "Auditorio Pabellón", ponente: "Dra. Marcela Mauss (Harvard University)", tag: "CAR-T", added: false },
+        { id: 3, titulo: "Tratamiento anticoagulante en pediatría: pequeños pacientes, grandes retos", horario: "Jueves 22 Oct | 09:00h - 09:20h", sala: "Auditorio Pabellón", ponente: "Dr. Rubén Berrueco Moreno (H. Sant Joan de Déu)", tag: "Pediatría", added: false },
+        { id: 4, titulo: "Personalizando el tratamiento de primera línea de la leucemia linfocítica crónica (LLC)", horario: "Jueves 22 Oct | 10:30h - 10:50h", sala: "Auditorio Pabellón", ponente: "Dr. Nicolás Martínez Calle (Nottingham University)", tag: "LLC", added: false },
+        { id: 5, titulo: "SMD en la era de la inteligencia artificial: perfil genómico, estratificación del riesgo y medicina de precisión", horario: "Jueves 22 Oct | 10:30h - 10:50h", sala: "Auditorio 2", ponente: "Dr. Matteo Giovanni Della Porta (IRCCS Humanitas)", tag: "IA / SMD", added: false },
+        { id: 6, titulo: "Tratamiento de la LLC: lo que debes conocer en 2026", horario: "Viernes 23 Oct | 08:30h - 08:50h", sala: "Auditorio Pabellón", ponente: "Dr. Francesc Bosch Albareda (H. Vall d'Hebron)", tag: "LLC", added: false },
+        { id: 7, titulo: "Terapia secuencial en linfoma B difuso de célula grande (LBDCG)", horario: "Viernes 23 Oct | 12:10h - 12:30h", sala: "Auditorio Pabellón", ponente: "Dr. Alejandro Martín García-Sancho (H. de Salamanca)", tag: "LBDCG", added: false },
+        { id: 8, titulo: "Manejo de la segunda línea en mieloma: CAR-T, BsAbs y ADC. ¿Cómo elegir?", horario: "Sábado 24 Oct | 10:55h - 11:15h", sala: "Auditorio 2", ponente: "Dra. María Victoria Mateos Manteca (H. de Salamanca)", tag: "Mieloma", added: false }
+    ];
+
+    let postsComunidad = [
+        { avatar: "CS", nombre: "Dr. Carlos Solano", tiempo: "Hace 5 min", cuerpo: "Espectaculares los datos de personalización de primera línea presentados en LLC hoy por la mañana." },
+        { avatar: "EB", nombre: "Dra. Eva Barragán", tiempo: "Hace 20 min", cuerpo: "Para el análisis de la ERM en LMA, las nuevas estrategias mediante NGS-MRD van a cambiar completamente el estándar clínico." },
+        { avatar: "GC", nombre: "Dr. Gonzalo Carreño", tiempo: "Hace 1 hora", cuerpo: "¿Alguien en la sala Luxua 1? Interesante debate sobre los mecanismos de resistencia fuera de ABL en Leucemia Mieloide Crónica." }
+    ];
+
+    const listaMSL = [
+        "Javier Molpeceres Diego", "Gemma Gutiérrez García",
+        "Cristina Cecilia San Vicente", "Icíar Gabilondo García", 
+        "Romina Riveiro Naveira", "Blanca Alejos Tordera", 
+        "María Seivane Castaño", "Rubén Casado Torregorsa"
+    ];
+
+    function handleRegister() {
+        const name = document.getElementById('regName').value.trim();
+        if(!name) {
+            alert("Por favor, introduzca su nombre.");
+            return;
+        }
+        registradoUsuario = name;
+        document.getElementById('welcomeUser').innerText = "¡Hola, " + name + "!";
+        document.getElementById('registerModal').style.display = 'none';
+        renderAgenda();
+        renderComunidad();
+    }
+
+    function navigateTo(viewId) {
+        document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+        document.getElementById('view-' + viewId).classList.add('active');
+
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        const activeNav = document.getElementById('nav-' + viewId);
+        if(activeNav) activeNav.classList.add('active');
+    }
+
+    function renderAgenda() {
+        const container = document.getElementById('agenda-list-container');
+        container.innerHTML = "";
+        
+        const listado = currentAgendaView === 'oficial' ? programaOficial : programaOficial.filter(s => s.added);
+        const count = programaOficial.filter(s => s.added).length;
+        document.getElementById('agenda-count').innerText = count;
+
+        if(listado.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:40px; font-size:12px; color:var(--text-muted);">No tienes ninguna sesión guardada en tu itinerario personal aún.</div>';
+            return;
+        }
+
+        listado.forEach(sesion => {
+            const item = document.createElement('div');
+            item.className = 'agenda-item';
+            item.innerHTML = `
+                <div class="agenda-info">
+                    <h4>${sesion.titulo}</h4>
+                    <p>🕒 ${sesion.horario} | ${sesion.sala}</p>
+                    <p style="font-size:11px; margin-top:2px; font-weight:600; color:var(--brand-dark);">${sesion.ponente}</p>
+                    <span class="tag">${sesion.tag}</span>
+                </div>
+                <button class="btn-add-agenda ${sesion.added ? 'added' : ''}" onclick="toggleSaveSesion(${sesion.id})">
+                    ${sesion.added ? '✓' : '+'}
+                </button>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function toggleSaveSesion(id) {
+        const sesion = programaOficial.find(s => s.id === id);
+        if(sesion) {
+            sesion.added = !sesion.added;
+            renderAgenda();
+        }
+    }
+
+    function toggleAgendaTab(tabType) {
+        currentAgendaView = tabType;
+        document.getElementById('btn-prog-oficial').classList.remove('active');
+        document.getElementById('btn-prog-personal').classList.remove('active');
+        document.getElementById('btn-prog-' + tabType).classList.add('active');
+        renderAgenda();
+    }
+
+    function renderComunidad() {
+        const feed = document.getElementById('comunidad-feed');
+        feed.innerHTML = "";
+        postsComunidad.forEach(post => {
+            const card = document.createElement('div');
+            card.className = 'post';
+            card.innerHTML = `
+                <div class="post-header">
+                    <div class="post-avatar">${post.avatar}</div>
+                    <div><strong>${post.nombre}</strong><br><span style="color:var(--text-muted); font-size:10px;">${post.tiempo}</span></div>
+                </div>
+                <div class="post-body">${post.cuerpo}</div>
+            `;
+            feed.appendChild(card);
+        });
+    }
+
+    function addNewPost() {
+        const input = document.getElementById('customPostText');
+        const text = input.value.trim();
+        if(!text) return;
+
+        const cleanName = registradoUsuario.replace("Dr. ", "").replace("Dra. ", "");
+        const iniciales = cleanName.substring(0, 2).toUpperCase() || "ME";
+        
+        postsComunidad.unshift({
+            avatar: iniciales,
+            nombre: registradoUsuario || "Médico Adjunto",
+            tiempo: "Ahora mismo",
+            cuerpo: text
+        });
+
+        input.value = "";
+        renderComunidad();
+    }
+
+    // GESTIÓN REORGANIZADA DE PESTAÑAS DE COMUNIDAD
+    function switchComunidadTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        const feed = document.getElementById('comunidad-feed');
+        const inputArea = document.getElementById('community-form');
+
+        if(tab === 'publico') {
+            document.getElementById('tab-publico').classList.add('active');
+            inputArea.style.display = 'flex';
+            renderComunidad();
+        } else {
+            document.getElementById('tab-privado').classList.add('active');
+            inputArea.style.display = 'none';
+            
+            // Renderizado de la estructura solicitada
+            feed.innerHTML = `
+                <div class="msl-list-box" style="padding-top: 10px;">
+                    <div class="msl-clickable-card" onclick="alert('Abriendo chat privado con el Dr. José Álvarez...')">
+                        <span>💬 Dr. José Álvarez</span>
+                        <span style="font-size:10px; opacity:0.6;">Activo ➜</span>
+                    </div>
+                    
+                    <div class="msl-clickable-card" style="border-style: dashed; background: transparent;" onclick="alert('Buscando nuevos delegados médicos o compañeros de congreso...')">
+                        <span style="color: var(--brand-secondary);">➕ Nuevo Contacto</span>
+                    </div>
+                    
+                    <div style="margin: 15px 0; border-top: 1px solid rgba(5, 29, 73, 0.08);"></div>
+                    
+                    <button class="btn-connect-msl" onclick="verListaMSL()">
+                        🤝 Contacta con tu MSL
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    // NUEVA FUNCIÓN PARA SELECCIONAR AL ASESOR MÉDICO ASIGNADO (MSL)
+    function verListaMSL() {
+        const feed = document.getElementById('comunidad-feed');
+        
+        let mslHtml = `
+            <div style="padding:10px 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <p style="font-size:12px; font-weight:600; color:var(--text-muted);">Asesores médicos AbbVie (MSL):</p>
+                    <button onclick="switchComunidadTab('privado')" style="background:transparent; border:none; color:var(--accent-purple); font-weight:700; font-size:11px; cursor:pointer;">⬅ Volver</button>
+                </div>
+                <div class="msl-list-box">
+        `;
+        
+        listaMSL.forEach(name => {
+            mslHtml += `
+                <div class="msl-clickable-card" onclick="alert('Iniciando consulta directa con ${name}...')">
+                    <span>👤 ${name}</span>
+                    <span style="font-size:10px; opacity:0.6;">Conectar ➜</span>
+                </div>
+            `;
+        });
+        
+        mslHtml += '</div></div>';
+        feed.innerHTML = mslHtml;
+    }
+
+    function sendDocumentEmail(docName) {
+        const userDisplay = registradoUsuario || "su perfil";
+        alert("El sistema AppVie ha procesado su solicitud corporativa.\n\nEl material '" + docName + "' se ha enviado con éxito al correo oficial vinculado a " + userDisplay + ".");
+    }
+
+    function toggleAIChat() {
+        const chat = document.getElementById('aiChat');
+        chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    function sendAiMessage() {
+        const input = document.getElementById('aiInput');
+        const text = input.value.trim().toLowerCase();
+        if(!text) return;
+
+        const messagesContainer = document.getElementById('aiMessages');
+        messagesContainer.innerHTML += '<div class="msg user">' + input.value + '</div>';
+        input.value = '';
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        setTimeout(() => {
+            let botReply = "Disculpa, tengo cargada únicamente la agenda científica y el plano del BEC de Hemato 2026. ¿Deseas consultar los simposios clínicos de AbbVie?";
+            if(text.includes('simposio') || text.includes('abbvie') || text.includes('venclyxto')) {
+                botReply = "El simposio de AbbVie enfocado en LLC se celebra el Jueves 22 a las 16:00h en la **Sala B**. Se presentarán datos clínicos avanzados de Venclyxto.";
+            } else if (text.includes('stand') || text.includes('dónde está') || text.includes('mapa')) {
+                botReply = "Nuestro stand de AbbVie se encuentra centrado en la zona de exposición comercial. Abre el módulo 'Mapa' para ver la guía interactiva por Beacons.";
+            } else if (text.includes('car-t') || text.includes('marcela')) {
+                botReply = "La ponencia educacional de la Dra. Marcela Mauss sobre CAR-T se realizará el Jueves 22 a las 08:40h en el Auditorio Pabellón.";
+            }
+            messagesContainer.innerHTML += '<div class="msg bot">' + botReply + '</div>';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }, 600);
+    }
+
+    function togglePostEventMode() {
+        isPostEvent = !isPostEvent;
+        const badge = document.getElementById('appModeBadge');
+        const resumen = document.getElementById('resumenExclusivo');
+
+        if(isPostEvent) {
+            badge.innerText = "Modo Consulta";
+            badge.style.backgroundColor = "var(--accent-purple)";
+            badge.style.color = "white";
+            resumen.style.display = 'flex';
+        } else {
+            badge.innerText = "Modo Congreso";
+            badge.style.backgroundColor = "var(--brand-dark)";
+            resumen.style.display = 'none';
+        }
+    }
+
+    renderAgenda();
+    renderComunidad();
+</script>
+
+</body>
+</html>
